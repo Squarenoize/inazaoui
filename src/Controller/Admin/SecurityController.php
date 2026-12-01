@@ -29,7 +29,7 @@ class SecurityController extends AbstractController
     /**
      * @return void
      */
-    #[Route('/logout', name: 'app_logout', methods: ['POST'])]
+    #[Route('/logout', name: 'app_logout', methods: ['GET'])]
     public function logout()
     {
     }

@@ -10,6 +10,11 @@ use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
 #[AsDoctrineListener(event: Events::preRemove)]
 final class MediaDeleteListener
 {
+    public function __construct(
+        private readonly string $uploadsDirectory,
+    ) {
+    }
+
     public function preRemove(PreRemoveEventArgs $args): void
     {
         $entity = $args->getObject();
@@ -19,8 +24,18 @@ final class MediaDeleteListener
         }
 
         $path = $entity->getPath();
-        if ($path && file_exists($path)) {
-            unlink($path);
+        if (!str_starts_with($path, 'uploads/') || str_starts_with($path, 'uploads/demo/')) {
+            return;
+        }
+
+        $filename = substr($path, strlen('uploads/'));
+        if ($filename !== basename($filename)) {
+            return;
+        }
+
+        $absolutePath = $this->uploadsDirectory . DIRECTORY_SEPARATOR . $filename;
+        if (file_exists($absolutePath)) {
+            unlink($absolutePath);
         }
     }
 }

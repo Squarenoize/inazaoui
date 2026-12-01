@@ -73,44 +73,44 @@ class AppFixtures extends Fixture
 
         // Create Medias
         $media1 = new Media();
-        $media1->setTitle('Beach Sunset');
-        $media1->setPath('uploads/media/beach-sunset.jpg');
+        $media1->setTitle('Lac brumeux');
+        $media1->setPath('uploads/demo/lac-brumeux.png');
         $media1->setUser($user1);
         $media1->setAlbum(null);  // Guest without album
         $manager->persist($media1);
 
         $media2 = new Media();
-        $media2->setTitle('Mountain Peak');
-        $media2->setPath('uploads/media/mountain-peak.jpg');
+        $media2->setTitle('Architecture');
+        $media2->setPath('uploads/demo/architecture.png');
         $media2->setUser($user1);
         $media2->setAlbum(null);  // Guest without album
         $manager->persist($media2);
 
         $media3 = new Media();
-        $media3->setTitle('Portrait - Jane');
-        $media3->setPath('uploads/media/portrait-jane.jpg');
+        $media3->setTitle('Promenade en forêt');
+        $media3->setPath('uploads/demo/chemin-forestier.png');
         $media3->setUser($user2);
         $media3->setAlbum(null);  // Guest without album
         $manager->persist($media3);
 
         $media4 = new Media();
-        $media4->setTitle('Sunset Over Lake');
-        $media4->setPath('uploads/media/sunset-lake.jpg');
+        $media4->setTitle('Lumière sur le lac');
+        $media4->setPath('uploads/demo/portfolio.jpg');
         $media4->setUser($user2);
         $media4->setAlbum(null);  // Guest without album
         $manager->persist($media4);
 
         // Admin medias can have albums for testing
         $media5 = new Media();
-        $media5->setTitle('Forest Path');
-        $media5->setPath('uploads/media/forest-path.jpg');
+        $media5->setTitle('Chemin forestier');
+        $media5->setPath('uploads/demo/chemin-forestier.png');
         $media5->setUser($admin);
         $media5->setAlbum($albumNature);
         $manager->persist($media5);
 
         $media6 = new Media();
-        $media6->setTitle('Admin Portrait');
-        $media6->setPath('uploads/media/admin-portrait.jpg');
+        $media6->setTitle('Géométries');
+        $media6->setPath('uploads/demo/architecture.png');
         $media6->setUser($admin);
         $media6->setAlbum($albumPortrait);
         $manager->persist($media6);

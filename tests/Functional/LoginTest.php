@@ -52,4 +52,10 @@ class LoginTest extends FunctionalTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('.alert-danger');
     }
+
+    public function testLogoutRedirectsToLogin(): void
+    {
+        $this->client->request('GET', '/logout');
+        self::assertResponseRedirects('/');
+    }
 }

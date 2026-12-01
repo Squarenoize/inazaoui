@@ -48,9 +48,9 @@ class MediaAddTest extends FunctionalTestCase
         self::assertSame($user->getId(), $media->getUser()?->getId());
         self::assertSame('Sunset Test', $media->getTitle());
         self::assertNull($media->getAlbum());
-        self::assertFileExists($media->getPath());
+        self::assertFileExists($this->publicPath($media->getPath()));
 
-        $this->createdMediaPaths[] = $media->getPath();
+        $this->createdMediaPaths[] = $this->publicPath($media->getPath());
     }
 
     public function testAdminCanAddAMediaWithAlbum(): void
@@ -99,9 +99,9 @@ class MediaAddTest extends FunctionalTestCase
         self::assertSame($admin->getId(), $media->getUser()?->getId());
         self::assertSame('Admin Sunset Test', $media->getTitle());
         self::assertSame($album->getId(), $media->getAlbum()?->getId());
-        self::assertFileExists($media->getPath());
+        self::assertFileExists($this->publicPath($media->getPath()));
 
-        $this->createdMediaPaths[] = $media->getPath();
+        $this->createdMediaPaths[] = $this->publicPath($media->getPath());
     }
 
     public function testInvalidFileIsRejected(): void
@@ -176,5 +176,10 @@ class MediaAddTest extends FunctionalTestCase
         imagepng($image, $path);
 
         return $path;
+    }
+
+    private function publicPath(string $path): string
+    {
+        return dirname(__DIR__, 2) . '/public/' . $path;
     }
 }

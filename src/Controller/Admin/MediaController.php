@@ -14,6 +14,10 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class MediaController extends AbstractController
 {
+    public function __construct(
+        private readonly string $uploadsDirectory,
+    ) {
+    }
 
     #[Route('/admin/media', name: 'admin_media_index', methods: ['GET'])]
     public function index(Request $request, MediaRepository $mediaRepository): Response
@@ -52,12 +56,22 @@ class MediaController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $file = $media->getFile();
+            if ($file === null) {
+                throw new \LogicException('A valid uploaded file is required.');
+            }
+
             if (!$this->isGranted('ROLE_ADMIN')) {
                 $media->setUser($user);
             }
-            $filename = md5(uniqid()) . '.' . $media->getFile()->guessExtension();
+
+            if (!is_dir($this->uploadsDirectory)) {
+                mkdir($this->uploadsDirectory, 0775, true);
+            }
+
+            $filename = md5(uniqid('', true)) . '.' . $file->guessExtension();
             $media->setPath('uploads/' . $filename);
-            $media->getFile()->move('uploads/', $filename);
+            $file->move($this->uploadsDirectory, $filename);
             $entityManager->persist($media);
             $entityManager->flush();
 

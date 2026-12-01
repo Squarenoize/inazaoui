@@ -59,6 +59,10 @@ de gérer les albums, les médias et les comptes invités.
    php bin/console doctrine:fixtures:load
    ```
 
+   Les fixtures utilisent des images versionnées dans `public/uploads/demo/`.
+   Les autres fichiers envoyés dans `public/uploads/` (backup original du projet) restent ignorés par Git pour l'exercice. Une sauvegarde de données réelles doit donc comprendre à la fois la base
+   de données et le contenu de ce dossier.
+
 ## Lancement
 
 Avec le serveur intégré de Symfony CLI :
