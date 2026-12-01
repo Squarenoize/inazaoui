@@ -30,14 +30,34 @@ class ChangePasswordTest extends FunctionalTestCase
         self::assertResponseIsSuccessful();
 
         $this->client->submitForm('Mettre à jour', [
-            'new_password' => 'NewPassword@123!',
-            'confirm_password' => 'DifferentPassword@123!',
+            'change_password_form[newPassword][first]' => 'NewPassword@123!',
+            'change_password_form[newPassword][second]' => 'DifferentPassword@123!',
         ]);
 
-        self::assertResponseRedirects('/change-password');
-        $this->client->followRedirect();
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('form');
+        self::assertSelectorTextContains('.invalid-feedback', 'Les mots de passe ne correspondent pas.');
+    }
+
+    public function testPasswordChangePageRejectsWeakPassword(): void
+    {
+        $this->loginFirstConnectionUser();
+        $this->client->request('GET', '/change-password');
+
+        $this->client->submitForm('Mettre à jour', [
+            'change_password_form[newPassword][first]' => 'weak',
+            'change_password_form[newPassword][second]' => 'weak',
+        ]);
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains(
+            'body',
+            'Le mot de passe doit contenir au moins 12 caractères.'
+        );
+        self::assertSelectorTextContains(
+            'body',
+            'au moins une majuscule, une minuscule, un chiffre et un caractère spécial'
+        );
     }
 
     public function testUserCanChangePasswordThenAccessAdmin(): void
@@ -48,8 +68,8 @@ class ChangePasswordTest extends FunctionalTestCase
         self::assertResponseIsSuccessful();
 
         $this->client->submitForm('Mettre à jour', [
-            'new_password' => 'NewPassword@123!',
-            'confirm_password' => 'NewPassword@123!',
+            'change_password_form[newPassword][first]' => 'NewPassword@123!',
+            'change_password_form[newPassword][second]' => 'NewPassword@123!',
         ]);
 
         self::assertResponseRedirects('/admin/media');

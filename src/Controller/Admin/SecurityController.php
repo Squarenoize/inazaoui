@@ -3,6 +3,7 @@
 namespace App\Controller\Admin;
 
 use App\Entity\User;
+use App\Form\ChangePasswordFormType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -10,7 +11,6 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
-use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 class SecurityController extends AbstractController
 {
@@ -35,7 +35,7 @@ class SecurityController extends AbstractController
     }
 
     #[Route('/change-password', name: 'app_change_password', methods: ['GET', 'POST'])]
-    public function changePassword(Request $request, UserPasswordHasherInterface $passwordHasher, EntityManagerInterface $entityManager, ValidatorInterface $validator): Response
+    public function changePassword(Request $request, UserPasswordHasherInterface $passwordHasher, EntityManagerInterface $entityManager): Response
     {
         $user = $this->getUser();
         
@@ -47,23 +47,13 @@ class SecurityController extends AbstractController
             throw $this->createAccessDeniedException();
         }
 
-        if ($request->isMethod('POST')) {
-            $newPassword = $request->request->getString('new_password');
-            $confirmPassword = $request->request->getString('confirm_password');
+        $form = $this->createForm(ChangePasswordFormType::class);
+        $form->handleRequest($request);
 
-            if ($newPassword !== $confirmPassword) {
-                $this->addFlash('error', 'Les mots de passe ne correspondent pas.');
-                return $this->redirectToRoute('app_change_password');
-            }
-
-            $user->setPassword($newPassword);
-            
-            $errors = $validator->validate($user, groups: ['password-change']);
-            if (count($errors) > 0) {
-                foreach ($errors as $error) {
-                    $this->addFlash('error', $error->getMessage());
-                }
-                return $this->redirectToRoute('app_change_password');
+        if ($form->isSubmitted() && $form->isValid()) {
+            $newPassword = $form->get('newPassword')->getData();
+            if (!is_string($newPassword)) {
+                throw new \LogicException('A valid password is required.');
             }
 
             $hashedPassword = $passwordHasher->hashPassword($user, $newPassword);
@@ -77,6 +67,8 @@ class SecurityController extends AbstractController
             return $this->redirectToRoute('admin_media_index');
         }
 
-        return $this->render('admin/change_password.html.twig');
+        return $this->render('admin/change_password.html.twig', [
+            'form' => $form->createView(),
+        ]);
     }
 }
