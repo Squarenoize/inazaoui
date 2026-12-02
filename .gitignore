@@ -23,3 +23,7 @@
 ###> phpstan/phpstan ###
 phpstan.neon
 ###< phpstan/phpstan ###
+
+###> dosssier personnel ###
+/livrables/
+###< dosssier personnel ###
