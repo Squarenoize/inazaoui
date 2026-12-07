@@ -16,7 +16,7 @@ de gérer les albums, les médias et les comptes invités.
 
 ## Prérequis
 
-- PHP 8.2 ou supérieur
+- PHP 8.4 ou supérieur
 - Composer
 - PostgreSQL 16
 - Les extensions PHP requises par Composer, notamment `pdo_pgsql` et `fileinfo`
