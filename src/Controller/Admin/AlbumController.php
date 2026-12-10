@@ -5,6 +5,7 @@ namespace App\Controller\Admin;
 use App\Entity\Album;
 use App\Form\AlbumType;
 use App\Repository\AlbumRepository;
+use App\Repository\MediaRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -56,8 +57,22 @@ class AlbumController extends AbstractController
     }
 
     #[Route('/admin/album/delete/{id}', name: 'admin_album_delete', methods: ['POST'])]
-    public function delete(EntityManagerInterface $em, Album $album): Response
+    public function delete(
+        Request $request,
+        EntityManagerInterface $em,
+        Album $album,
+        MediaRepository $mediaRepository,
+    ): Response
     {
+        $token = $request->request->get('_csrf_token');
+        if (!\is_string($token) || !$this->isCsrfTokenValid('delete-album-'.$album->getId(), $token)) {
+            throw $this->createAccessDeniedException('Jeton CSRF invalide.');
+        }
+
+        foreach ($mediaRepository->findBy(['album' => $album]) as $media) {
+            $media->setAlbum(null);
+        }
+
         $em->remove($album);
         $em->flush();
 

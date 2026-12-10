@@ -82,8 +82,22 @@ class MediaController extends AbstractController
     }
 
     #[Route('/admin/media/delete/{id}', name: 'admin_media_delete', methods: ['POST'])]
-    public function delete(Media $media, EntityManagerInterface $entityManager): Response
+    public function delete(Request $request, Media $media, EntityManagerInterface $entityManager): Response
     {
+        $user = $this->getUser();
+        if (!$user instanceof User) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $token = $request->request->get('_csrf_token');
+        if (!\is_string($token) || !$this->isCsrfTokenValid('delete-media-'.$media->getId(), $token)) {
+            throw $this->createAccessDeniedException('Jeton CSRF invalide.');
+        }
+
+        if ($media->getUser() !== $user && !$this->isGranted('ROLE_ADMIN')) {
+            throw $this->createAccessDeniedException();
+        }
+
         $entityManager->remove($media);
         $entityManager->flush();
 
