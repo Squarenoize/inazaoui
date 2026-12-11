@@ -2,6 +2,8 @@
 
 namespace App\Tests\Functional;
 
+use Twig\Environment;
+
 /**
  * Vérifie la page 404 personnalisée demandée après la soutenance :
  * - une URL inconnue répond bien 404 ;
@@ -18,7 +20,10 @@ class ErrorPageTest extends FunctionalTestCase
 
     public function testCustomError404TemplateIsUsed(): void
     {
-        $twig = self::getContainer()->get('twig');
+        $twig = self::getContainer()->get(Environment::class);
+        if (!$twig instanceof Environment) {
+            throw new \LogicException('Twig service is unavailable.');
+        }
 
         $html = $twig->render('@Twig/Exception/error404.html.twig', [
             'statusCode' => 404,
