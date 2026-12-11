@@ -57,12 +57,7 @@ class AlbumController extends AbstractController
     }
 
     #[Route('/admin/album/delete/{id}', name: 'admin_album_delete', methods: ['POST'])]
-    public function delete(
-        Request $request,
-        EntityManagerInterface $em,
-        Album $album,
-        MediaRepository $mediaRepository,
-    ): Response
+    public function delete(Request $request, EntityManagerInterface $em, Album $album, MediaRepository $mediaRepository,): Response
     {
         $token = $request->request->get('_csrf_token');
         if (!\is_string($token) || !$this->isCsrfTokenValid('delete-album-'.$album->getId(), $token)) {
@@ -73,9 +68,12 @@ class AlbumController extends AbstractController
             $media->setAlbum(null);
         }
 
+        $name = $album->getName();
         $em->remove($album);
         $em->flush();
 
+        $this->addFlash('success', sprintf('L\'album « %s » a été supprimé.', $name));
+        
         return $this->redirectToRoute('admin_album_index');
     }
 }

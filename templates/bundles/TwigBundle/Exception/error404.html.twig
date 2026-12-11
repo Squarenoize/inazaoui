@@ -1,0 +1,16 @@
+{% extends 'front.html.twig' %}
+
+{% block title %}Page introuvable — Ina Zaoui{% endblock %}
+
+{% block front %}
+    <div class="row justify-content-center align-items-center py-5">
+        <div class="col-lg-7 text-center">
+            <p class="display-1 fw-bold mb-2">404</p>
+            <h1 class="h3 mb-3">Cette page n'existe pas</h1>
+            <p class="mb-4">
+                Le lien est peut-être erroné, ou le contenu a été déplacé.<br>
+            </p>
+            <a class="btn btn-dark" href="{{ path('home') }}">Retour à l'accueil</a>
+        </div>
+    </div>
+{% endblock %}

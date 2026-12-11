@@ -98,8 +98,11 @@ class MediaController extends AbstractController
             throw $this->createAccessDeniedException();
         }
 
+        $title = $media->getTitle();
         $entityManager->remove($media);
         $entityManager->flush();
+
+        $this->addFlash('success', sprintf('Le média « %s » a été supprimé.', $title));
 
         return $this->redirectToRoute('admin_media_index');
     }

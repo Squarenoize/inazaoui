@@ -47,8 +47,11 @@ final class GuestController extends AbstractController
     #[Route('/admin/guest/delete/{id}', name: 'admin_guest_delete', methods: ['POST'])]
     public function delete(EntityManagerInterface $entityManager, User $user): Response
     {
+        $email = $user->getEmail();
         $entityManager->remove($user);
         $entityManager->flush();
+
+        $this->addFlash('success', sprintf('L\'invité « %s » a été supprimé.', $email));
 
         return $this->redirectToRoute('admin_guest_index');
     }

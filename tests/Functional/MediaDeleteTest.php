@@ -63,6 +63,23 @@ class MediaDeleteTest extends FunctionalTestCase
         self::assertNotNull($this->entityManager->find(Media::class, $mediaId));
     }
 
+    public function testDeletionDisplaysAConfirmationMessage(): void
+    {
+        $john = $this->findUser('john@example.com');
+        $mediaId = $this->mediaId('Lac brumeux');
+
+        $this->client->loginUser($john);
+        $token = $this->deleteTokenOf('Lac brumeux');
+
+        $this->client->request('POST', '/admin/media/delete/' . $mediaId, ['_csrf_token' => $token]);
+        self::assertResponseRedirects('/admin/media');
+
+        $this->client->followRedirect();
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.alert-success', 'a été supprimé');
+    }
+
     private function findUser(string $email): User
     {
         $user = $this->entityManager->getRepository(User::class)->findOneBy(['email' => $email]);

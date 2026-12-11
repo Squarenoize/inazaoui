@@ -27,7 +27,7 @@
                         <td>{{ media.album.name ?? '' }}</td>
                     {% endif %}
                     <td>
-                        <form method="post" action="{{ path('admin_media_delete', {id: media.id}) }}" style="display:inline-block;">
+                        <form method="post" action="{{ path('admin_media_delete', {id: media.id}) }}" class="d-inline" onsubmit="return confirm('Supprimer définitivement ce media ?');">
                             <input type="hidden" name="_csrf_token" value="{{ csrf_token('delete-media-' ~ media.id) }}">
                             <button type="submit" class="btn btn-danger">Supprimer</button>
                         </form>
